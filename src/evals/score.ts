@@ -65,6 +65,8 @@ export type Trial = {
   /** 提案が失敗したときの種類。成功なら null。 */
   failure: string | null;
   scores: FieldScores | null;
+  /** 不正解の原因を調べるために、提案された案を残す。 */
+  plan: MappingPlan | null;
   attempts: number;
   durationMs: number;
 };

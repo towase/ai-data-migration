@@ -116,7 +116,9 @@ export const EVAL_CASES: EvalCase[] = [
     name: "date-kanji",
     checks: "YYYY年M月D日 の書式を選ぶ",
     csvText: csv([
-      "会社名,担当者,メール,TEL,住所,契約日,利用中",
+      // 列名を「契約日」にすると、登録日とは限らないと判断して unmapped にするモデルがあった。
+      // このケースで確かめたいのは日付の書式なので、列名は迷いのないものにする。
+      "会社名,担当者,メール,TEL,住所,登録日,利用中",
       "架空商事株式会社,山田 太郎,taro@example.com,03-0000-0201,東京都千代田区架空町1-1,2021年4月1日,○",
       "サンプル工業,佐藤 花子,hanako@example.com,06-0000-0202,大阪府大阪市見本区2-2,2020年11月15日,○",
       "テスト物産,鈴木 健,,,愛知県名古屋市試験町3-3,2019年7月9日,×",
@@ -130,7 +132,7 @@ export const EVAL_CASES: EvalCase[] = [
       email: text("メール"),
       phone_number: text("TEL"),
       address: text("住所"),
-      registered_at: date("契約日", "YYYY年M月D日"),
+      registered_at: date("登録日", "YYYY年M月D日"),
       is_active: flag("利用中", { "○": true, "×": false }),
     }),
   },

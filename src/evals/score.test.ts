@@ -112,7 +112,7 @@ describe("summarize", () => {
         (f) => [f, true],
       ),
     ) as Trial["scores"];
-    const base = { model: "m", attempts: 1, durationMs: 1 };
+    const base = { model: "m", attempts: 1, durationMs: 1, plan: null };
     const trials: Trial[] = [
       { ...base, caseName: "a", trial: 1, failure: null, scores: ok },
       { ...base, caseName: "a", trial: 2, failure: null, scores: ok },
