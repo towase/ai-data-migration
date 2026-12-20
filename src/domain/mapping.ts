@@ -2,6 +2,8 @@ import { z } from "zod";
 import { TARGET_FIELD_NAMES } from "./target-schema";
 
 // 未知のキーを黙って捨てると、LLM が返した余分な指示に気づけない。strictObject で拒否する。
+// 共用体は discriminatedUnion でなく union で書く。前者は JSON Schema の oneOf になり、
+// OpenAI の Structured Output で対応を確認できたのは anyOf（union の出力）だけのため。
 
 export const DATE_FORMATS = [
   "YYYY-MM-DD",
@@ -15,7 +17,7 @@ export const DATE_FORMATS = [
 export const DateFormatSchema = z.enum(DATE_FORMATS);
 export type DateFormat = z.infer<typeof DateFormatSchema>;
 
-export const SourceSchema = z.discriminatedUnion("op", [
+export const SourceSchema = z.union([
   z.strictObject({ op: z.literal("copy"), column: z.string() }),
   z.strictObject({
     op: z.literal("concat"),
@@ -30,7 +32,7 @@ export const MapValueEntrySchema = z.strictObject({
   to: z.string().nullable(),
 });
 
-export const StepSchema = z.discriminatedUnion("op", [
+export const StepSchema = z.union([
   z.strictObject({ op: z.literal("trim") }),
   z.strictObject({ op: z.literal("empty_to_null") }),
   z.strictObject({ op: z.literal("parse_date"), format: DateFormatSchema }),
@@ -43,7 +45,7 @@ export type Step = z.infer<typeof StepSchema>;
 
 const TargetFieldNameSchema = z.enum(TARGET_FIELD_NAMES);
 
-export const FieldMappingSchema = z.discriminatedUnion("kind", [
+export const FieldMappingSchema = z.union([
   z.strictObject({
     target: TargetFieldNameSchema,
     kind: z.literal("mapped"),

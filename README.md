@@ -6,14 +6,14 @@ AI と決定論的な処理を組み合わせた、データ移行支援アプ�
 
 ## 現在の状態
 
-フェーズ 3（決定論的な変換エンジンの実装）まで完了しています。変換ルールの型と検証は `src/domain/` に、CSV の解析と変換は `src/engine/` にあります。LLM による提案と画面はまだ実装していません。
+フェーズ 4（LLM によるマッピング提案の実装）まで完了しています。変換ルールの型と検証は `src/domain/` に、CSV の解析と変換は `src/engine/` に、LLM による提案は `src/llm/` にあります。承認のワークフローと画面はまだ実装していません。
 
 | フェーズ | 内容 | 状態 |
 |---|---|---|
 | 1 | リポジトリの初期化・開発環境構築 | 完了 |
 | 2 | ドメインモデル・変換ルールの設計 | 完了 |
 | 3 | 決定論的な変換エンジンの実装 | 完了 |
-| 4 | LLM によるマッピング提案の実装 | 未着手 |
+| 4 | LLM によるマッピング提案の実装 | 完了 |
 | 5 | 承認ワークフローの実装 | 未着手 |
 | 6 | UI の実装 | 未着手 |
 | 7 | Evals・テスト・エラーハンドリングの改善 | 未着手 |
@@ -39,7 +39,7 @@ AI と決定論的な処理を組み合わせた、データ移行支援アプ�
 - Vitest
 - papaparse（CSV の解析と書き出し）
 - SQLite（永続化が必要な場合）
-- LLM API（SDK とモデルは設計確認後に確定）
+- Vercel AI SDK（`ai`）と OpenAI のプロバイダー（`@ai-sdk/openai`）。既定のモデルは `gpt-6.2-sol`
 
 ## セットアップ
 
@@ -47,7 +47,7 @@ Node.js 24 と pnpm 10 で動作を確認しています。
 
 ```bash
 pnpm install
-cp .env.example .env.local   # LLM API のキーを設定する
+cp .env.example .env.local   # OPENAI_API_KEY を設定する
 pnpm dev                     # http://localhost:3000
 ```
 
@@ -63,6 +63,7 @@ pnpm dev                     # http://localhost:3000
 | `pnpm typecheck` | TypeScript の型検査を実行する |
 | `pnpm test` | Vitest を 1 回実行する |
 | `pnpm test:watch` | Vitest を監視モードで実行する |
+| `pnpm test:live` | 実際の LLM の API を呼ぶテストを実行する（API キーが必要で、費用がかかる） |
 
 ## 移行先のスキーマ
 

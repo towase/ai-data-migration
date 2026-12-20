@@ -9,9 +9,12 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:live": "node --env-file=.env.local node_modules/vitest/vitest.mjs run --config vitest.live.config.mts"
   },
   "dependencies": {
+    "@ai-sdk/openai": "^4.0.141",
+    "ai": "^7.1.15",
     "next": "16.5.3",
     "papaparse": "^5.7.2",
     "react": "19.3.1",
