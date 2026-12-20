@@ -1,0 +1,7 @@
+company,contact,email,phone,address,signup_date,status
+Fictional Trading Inc.,Taro Yamada,taro@example.com,03-0000-0301,1-1 Kakucho Chiyoda Tokyo,04/21/2021,active
+Sample Works,Hanako Sato,hanako@example.com,06-0000-0302,2-2 Mihon Osaka,11/15/2020,active
+Test Bussan,Ken Suzuki,,,3-3 Shiken Nagoya,07/29/2019,inactive
+Dummy Logistics,Ichiro Takahashi,ichiro@example.com,011-000-0304,4-4 Kari Sapporo,01/20/2022,active
+Example Systems,Misaki Tanaka,misaki@example.com,092-000-0305,5-5 Rei Fukuoka,12/31/2023,inactive
+Mock Foods,Yumi Kobayashi,yumi@example.com,045-000-0306,6-6 Mihon Yokohama,03/05/2018,active

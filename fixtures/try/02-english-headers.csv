@@ -1,0 +1,7 @@
+Company,First Name,Last Name,Email,Phone,Address,Created At,Active
+Fictional Trading Inc.,Taro,Yamada,taro@example.com,03-0000-0101,1-1 Kakucho Chiyoda Tokyo,2021-04-01,Y
+Sample Works,Hanako,Sato,hanako@example.com,06-0000-0102,2-2 Mihon Osaka,2020-11-15,Y
+Test Bussan,Ken,Suzuki,,,3-3 Shiken Nagoya,2019-07-09,N
+Dummy Logistics,Ichiro,Takahashi,ichiro@example.com,011-000-0104,4-4 Kari Sapporo,2022-01-20,Y
+Example Systems,Misaki,Tanaka,misaki@example.com,092-000-0105,5-5 Rei Fukuoka,2023-12-31,N
+Mock Foods,Yumi,Kobayashi,yumi@example.com,045-000-0106,6-6 Mihon Yokohama,2018-03-05,Y
