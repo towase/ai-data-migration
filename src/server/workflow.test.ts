@@ -108,6 +108,37 @@ describe("workflow", () => {
     expect(first.ok && second.ok && second.value.csv === first.value.csv).toBe(true);
   });
 
+  it("CSV の出力は、本変換を実行したセッションだけに許す", async () => {
+    const { workflow, store } = setup();
+    const id = uploaded(workflow);
+    await workflow.propose(id);
+    expect(workflow.exportCsv(id).ok).toBe(false);
+    workflow.approve(id);
+    const notYet = workflow.exportCsv(id);
+    expect(!notYet.ok && notYet.error.code).toBe("not_converted");
+
+    const converted = workflow.convert(id);
+    const before = store.get(id);
+    const exported = workflow.exportCsv(id);
+    expect(exported.ok && converted.ok && exported.value.csv).toBe(
+      converted.ok && converted.value.csv,
+    );
+    // GET から呼ぶので、状態を書き換えない
+    expect(store.get(id)).toEqual(before);
+
+    // 変換後に案を変えたら、古い承認の結果を配らない
+    const edited = workflow.editPlan(id, {
+      mappings: validPlan().mappings.map((m) =>
+        m.target === "contact_name"
+          ? { target: m.target, kind: "unmapped", reason: "" }
+          : m,
+      ),
+    });
+    expect(edited.ok && edited.value.status).toBe("draft");
+    expect(workflow.exportCsv(id).ok).toBe(false);
+    expect(workflow.exportCsv("missing").ok).toBe(false);
+  });
+
   it("形の合わない案の保存を拒否する", async () => {
     const { workflow } = setup();
     const id = uploaded(workflow);

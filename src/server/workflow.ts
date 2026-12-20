@@ -163,6 +163,30 @@ export function createWorkflow({ store, proposer, now, newId }: WorkflowDeps) {
       };
     },
 
+    /** 本変換を実行したセッションの CSV を作り直して返す。状態は変えない（GET から呼ぶため）。 */
+    exportCsv(id: string): WorkflowResult<{ fileName: string; csv: string }> {
+      const loaded = load(id);
+      if (!loaded.ok) return loaded;
+      const session = loaded.value;
+      if (
+        session.status !== "converted" ||
+        session.plan === null ||
+        !isApprovalCurrent(session)
+      ) {
+        return fail(
+          "not_converted",
+          "まだ本変換を実行していません。承認して本変換を実行してから、ダウンロードしてください。",
+        );
+      }
+      return {
+        ok: true,
+        value: {
+          fileName: session.fileName,
+          csv: toCsv(convertRows(session.plan, session.csv).records),
+        },
+      };
+    },
+
     approve(id: string): WorkflowResult<Session> {
       return dispatch(id, { type: "approved" });
     },

@@ -24,6 +24,7 @@ export const MAX_ATTEMPTS = 2;
 export type ProposalFailureCode =
   | "auth"
   | "api_error"
+  | "rate_limited"
   | "refusal"
   | "truncated"
   | "invalid_output"
@@ -76,7 +77,10 @@ export async function proposeMapping({
       });
       plan = result.output;
     } catch (error) {
-      return { ok: false, error: classifyError(error), attempts: attempt };
+      const classified = classifyError(error);
+      // 画面には次の操作だけを伝える。原因の調査に要る詳細はサーバーのログに残す。
+      console.error(`[propose] ${classified.code}:`, describeError(error));
+      return { ok: false, error: classified, attempts: attempt };
     }
 
     issues = validatePlan(plan, csv.headers);
@@ -102,6 +106,12 @@ export async function proposeMapping({
 
 function failure(code: ProposalFailureCode, message: string): ProposalFailure {
   return { code, message, issues: [] };
+}
+
+function describeError(error: unknown): string {
+  const cause = RetryError.isInstance(error) ? error.lastError : error;
+  if (APICallError.isInstance(cause)) return `${cause.statusCode} ${cause.message}`;
+  return cause instanceof Error ? `${cause.name}: ${cause.message}` : String(cause);
 }
 
 function classifyError(error: unknown): ProposalFailure {
@@ -134,6 +144,13 @@ function classifyError(error: unknown): ProposalFailure {
     return failure(
       "auth",
       "LLM の API キーが設定されていないか、無効です。.env.local の API キーを確かめて、サーバーを再起動してください。",
+    );
+  }
+
+  if (APICallError.isInstance(error) && error.statusCode === 429) {
+    return failure(
+      "rate_limited",
+      "LLM の API の利用上限に達しているか、利用残高がありません。プロバイダーの管理画面で利用状況を確かめてから、もう一度提案を実行してください。",
     );
   }
 

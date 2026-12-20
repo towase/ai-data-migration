@@ -1,6 +1,6 @@
 import { APICallError } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SAMPLE_HEADERS, validPlan } from "@/domain/fixtures";
 import type { MappingPlan } from "@/domain/mapping";
 import type { ParsedCsv } from "@/engine/parse-csv";
@@ -71,6 +71,11 @@ function apiError(statusCode: number) {
 }
 
 describe("proposeMapping", () => {
+  beforeEach(() => {
+    // 失敗の詳細をログに出す処理がテストの出力を汚さないようにする
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
   it("検証を通った提案を返す", async () => {
     const { model, calls } = fakeModel(json(validPlan()));
     const result = await proposeMapping({ model, csv });
@@ -146,6 +151,12 @@ describe("proposeMapping", () => {
     const { model } = fakeModel({ error: apiError(401) });
     const result = await proposeMapping({ model, csv, maxRetries: 0 });
     expect(!result.ok && result.error.code).toBe("auth");
+  });
+
+  it("利用上限のエラーは rate_limited として返す", async () => {
+    const { model } = fakeModel({ error: apiError(429) });
+    const result = await proposeMapping({ model, csv, maxRetries: 0 });
+    expect(!result.ok && result.error.code).toBe("rate_limited");
   });
 
   it("そのほかの API のエラーは api_error として返す", async () => {
