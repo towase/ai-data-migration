@@ -1,8 +1,9 @@
 import Papa from "papaparse";
 import type { ParsedCsv } from "@/domain/csv";
 
-export const MAX_CSV_BYTES = 1024 * 1024;
-export const MAX_CSV_ROWS = 5000;
+import { MAX_CSV_BYTES, MAX_CSV_ROWS } from "@/domain/csv";
+
+export { MAX_CSV_BYTES, MAX_CSV_ROWS };
 
 export type { ParsedCsv } from "@/domain/csv";
 

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { resolveModel } from "@/llm/model";
 import { proposeMapping } from "@/llm/propose";
-import { createSessionStore } from "./session-store";
+import { createSessionStore, type SessionStore } from "./session-store";
 import { createWorkflow, type Proposer, type Workflow } from "./workflow";
 
 const proposer: Proposer = async (csv) => {
@@ -23,14 +23,18 @@ const proposer: Proposer = async (csv) => {
     : { ok: false, error: { code: result.error.code, message: result.error.message } };
 };
 
-// 開発サーバーはファイルを変えるたびにモジュールを読み直す。データベースの接続を作り直さないように globalThis に置く。
-const globalForWorkflow = globalThis as { __workflow?: Workflow };
+// 開発サーバーはファイルを変えるたびにモジュールを読み直す。データベースの接続だけを globalThis に置き、
+// 接続を作り直さないようにする。workflow まで置くと、提案の処理を直しても古いコードが動き続ける。
+const globalForStore = globalThis as { __sessionStore?: SessionStore };
 
 export function getWorkflow(): Workflow {
-  return (globalForWorkflow.__workflow ??= createWorkflow({
-    store: createSessionStore(process.env.DATABASE_PATH || "data/app.sqlite"),
+  const store = (globalForStore.__sessionStore ??= createSessionStore(
+    process.env.DATABASE_PATH || "data/app.sqlite",
+  ));
+  return createWorkflow({
+    store,
     proposer,
     now: () => new Date().toISOString(),
     newId: () => randomUUID(),
-  }));
+  });
 }
