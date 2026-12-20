@@ -48,7 +48,14 @@ async function SessionView({ params }: { params: Params }) {
   const { id } = await params;
   const workflow = getWorkflow();
   const loaded = workflow.get(id);
-  if (!loaded.ok) notFound();
+  if (!loaded.ok) {
+    if (loaded.error.code === "not_found") notFound();
+    return (
+      <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+        {loaded.error.message}
+      </p>
+    );
+  }
   const session = loaded.value;
   const preview = session.plan === null ? null : workflow.preview(id);
   const issues = preview?.ok ? preview.value.issues : [];

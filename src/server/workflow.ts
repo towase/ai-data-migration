@@ -49,7 +49,17 @@ function fail<T>(code: string, message: string, issues: PlanIssue[] = []): Workf
 
 export function createWorkflow({ store, proposer, now, newId }: WorkflowDeps) {
   function load(id: string): WorkflowResult<Session> {
-    const session = store.get(id);
+    let session: Session | null;
+    try {
+      session = store.get(id);
+    } catch (error) {
+      // 保存済みのデータが今のスキーマに合わない場合など。画面を壊さず、やり直し方を伝える。
+      console.error(`[workflow] セッション ${id} を読めません:`, error);
+      return fail(
+        "unreadable_session",
+        "保存されたセッションを読めませんでした。CSV をアップロードし直してください。",
+      );
+    }
     return session === null
       ? fail(
           "not_found",

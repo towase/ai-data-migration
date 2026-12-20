@@ -25,6 +25,7 @@ export type ProposalFailureCode =
   | "auth"
   | "api_error"
   | "rate_limited"
+  | "timeout"
   | "refusal"
   | "truncated"
   | "invalid_output"
@@ -46,7 +47,11 @@ export type ProposeOptions = {
   csv: ParsedCsv;
   reasoning?: "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
   maxRetries?: number;
+  /** 1 回の呼び出し（SDK の再試行を含む）を打ち切るまでの時間。 */
+  timeoutMs?: number;
 };
+
+export const DEFAULT_TIMEOUT_MS = 60_000;
 
 /**
  * LLM にマッピング案を提案させる。返す案は形の検証（Zod）と意味の検証（validatePlan）を通っている。
@@ -57,6 +62,7 @@ export async function proposeMapping({
   csv,
   reasoning = "low",
   maxRetries,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
 }: ProposeOptions): Promise<ProposalResult> {
   const messages: ModelMessage[] = [
     { role: "user", content: buildUserMessage(buildProposalInput(csv)) },
@@ -74,6 +80,8 @@ export async function proposeMapping({
         reasoning,
         maxOutputTokens: 8000,
         maxRetries,
+        // 上限がないと、応答が返らないときに画面が待ち続ける
+        abortSignal: AbortSignal.timeout(timeoutMs),
       });
       plan = result.output;
     } catch (error) {
@@ -114,7 +122,19 @@ function describeError(error: unknown): string {
   return cause instanceof Error ? `${cause.name}: ${cause.message}` : String(cause);
 }
 
+function isTimeout(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  if (error.name === "TimeoutError" || error.name === "AbortError") return true;
+  return error.cause !== undefined && isTimeout(error.cause);
+}
+
 function classifyError(error: unknown): ProposalFailure {
+  if (isTimeout(error)) {
+    return failure(
+      "timeout",
+      "AI が時間内に応答しませんでした。もう一度提案を実行するか、手動でマッピングを設定してください。",
+    );
+  }
   if (RetryError.isInstance(error)) return classifyError(error.lastError);
 
   if (NoObjectGeneratedError.isInstance(error)) {

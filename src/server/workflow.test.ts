@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { validPlan } from "@/domain/fixtures";
 import { emptyPlan } from "@/domain/session";
 import { createSessionStore } from "./session-store";
@@ -227,6 +227,19 @@ describe("workflow", () => {
 });
 
 describe("session store", () => {
+  it("保存済みのデータがスキーマに合わなければ、読めないセッションとして返す", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { workflow, store } = setup();
+    const id = uploaded(workflow);
+    const session = store.get(id);
+    // 古いスキーマで保存された行を模す
+    store.save({ ...session, status: "unknown_status" } as never);
+    expect(() => store.get(id)).toThrow();
+    const result = workflow.get(id);
+    expect(!result.ok && result.error.code).toBe("unreadable_session");
+    expect(workflow.approve(id).ok).toBe(false);
+  });
+
   it("保存したセッションを同じ内容で読み出す", async () => {
     const { workflow, store } = setup();
     const id = uploaded(workflow);
